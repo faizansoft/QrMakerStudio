@@ -46,6 +46,24 @@
       ]
     },
     {
+      "source": "/:locale(ar|es|hi|tr|vi)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/:locale(ar|es|hi|tr|vi)/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
       "source": "/r/(.*)",
       "headers": [
         {

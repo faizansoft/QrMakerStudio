@@ -28,7 +28,9 @@
  */
 
 // @ts-ignore - plain ESM data module, intentionally untyped at source
-import { ROUTED_LOCALES as ROUTED_LOCALES_RAW, ROUTE_META_I18N as ROUTE_META_I18N_RAW } from '../scripts/routeMetaI18nData.js';
+import { ROUTED_LOCALES as ROUTED_LOCALES_RAW, ROUTE_META_I18N as ROUTE_META_I18N_RAW, INDEX_LOCALES as INDEX_LOCALES_RAW } from '../scripts/routeMetaI18nData.js';
+
+export const INDEX_LOCALES: boolean = INDEX_LOCALES_RAW as boolean;
 
 export type ContentLocale = 'ar' | 'hi' | 'tr' | 'es' | 'vi';
 

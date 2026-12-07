@@ -23,7 +23,7 @@ import { FEATURE_RICH_DATA } from './featureRichData.js';
 import { BLOG_RICH_DATA } from './blogRichData.js';
 import { COMPANY_RICH_DATA } from './companyRichData.js';
 import { GENERATED_PAGE_CONTENT } from './generatedPageContent.js';
-import { ROUTED_LOCALES, ROUTE_META_I18N } from './routeMetaI18nData.js';
+import { ROUTED_LOCALES, ROUTE_META_I18N, INDEX_LOCALES } from './routeMetaI18nData.js';
 
 const ALL_RICH_DATA = {
   ...TOOL_RICH_DATA,
@@ -65,6 +65,7 @@ const localeUrl = (locale, p) => `${ORIGIN}${p === '/' ? `/${locale}` : `/${loca
 // has translated content for it, and x-default -> English. Every URL in the
 // set must list the same alternates, self included.
 const alternatesFor = (routePath) => {
+  if (!INDEX_LOCALES) return '';
   const links = [{ lang: 'en', href: enUrl(routePath) }];
   for (const locale of ROUTED_LOCALES) {
     if (ROUTE_META_I18N[locale]?.[routePath]) {
@@ -113,7 +114,7 @@ function generateSitemap() {
   // Tracked under a separate state key (`locale:path`) so an English edit
   // and a translation edit bump their own lastmod independently.
   let localeCount = 0;
-  for (const route of routes) {
+  for (const route of INDEX_LOCALES ? routes : []) {
     for (const locale of ROUTED_LOCALES) {
       const localized = ROUTE_META_I18N[locale]?.[route.path];
       if (!localized) continue;
@@ -142,6 +143,9 @@ function generateSitemap() {
   if (fs.existsSync(distDir)) targets.push(path.join(distDir, 'sitemap.xml'));
 
   targets.forEach((t) => fs.writeFileSync(t, xml, 'utf8'));
+  if (!INDEX_LOCALES) {
+    for (const [k, v] of Object.entries(previous)) if (k.includes(':') && !(k in state)) state[k] = v;
+  }
   fs.writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n', 'utf8');
 
   const excluded = ROUTE_CONTENT.filter((r) => r.noindex).map((r) => r.path);
