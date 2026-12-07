@@ -27,7 +27,7 @@ import RedirectHandler from './RedirectHandler';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import { ContentLocaleProvider, useContentLocale } from './context/ContentLocaleContext';
-import { ROUTED_LOCALES, getLocalizedRouteMeta, stripLocalePrefix, type ContentLocale } from './constants/routeMetaI18n';
+import { ROUTED_LOCALES, INDEX_LOCALES, getLocalizedRouteMeta, stripLocalePrefix, type ContentLocale } from './constants/routeMetaI18n';
 import { injectJSONLD, purgeStalePrerenderedSchema, getOrganizationSchema, getWebSiteSchema } from './services/seoUtils';
 import { getRouteMeta } from './constants/routeMeta';
 
@@ -90,7 +90,7 @@ const SEOManager = () => {
     }
     robots.setAttribute(
       'content',
-      meta.noindex
+      meta.noindex || (contentLocale && !INDEX_LOCALES)
         ? `noindex, ${meta.nofollow ? 'nofollow' : 'follow'}`
         : 'index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1'
     );
@@ -105,7 +105,7 @@ const SEOManager = () => {
       ['en', `https://qr-generator.online${basePath === '/' ? '/' : basePath}`],
       ['x-default', `https://qr-generator.online${basePath === '/' ? '/' : basePath}`]
     ];
-    ROUTED_LOCALES.forEach((loc) => {
+    if (INDEX_LOCALES) ROUTED_LOCALES.forEach((loc) => {
       if (getLocalizedRouteMeta(loc, basePath)) {
         alternates.push([loc, `https://qr-generator.online/${loc}${basePath === '/' ? '' : basePath}`]);
       }

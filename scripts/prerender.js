@@ -12,7 +12,7 @@ import { getSectionHeadings } from './sectionHeadings.js';
 // Copy lifted from the utility page components at build time so the static
 // HTML matches what those pages actually render. See extractPageContent.js.
 import { GENERATED_PAGE_CONTENT } from './generatedPageContent.js';
-import { ROUTED_LOCALES, ROUTE_META_I18N } from './routeMetaI18nData.js';
+import { ROUTED_LOCALES, ROUTE_META_I18N, INDEX_LOCALES } from './routeMetaI18nData.js';
 import { RICH_CONTENT_I18N } from './richContentI18nData.js';
 import { TOOL_GRID } from './toolGrid.js';
 import { translations } from './uiStringsData.js';
@@ -908,6 +908,7 @@ function prerender() {
       { code: 'en', href: enUrl },
       { code: 'x-default', href: enUrl }
     ];
+    if (!INDEX_LOCALES) return links;
     for (const loc of ROUTED_LOCALES) {
       if (ROUTE_META_I18N[loc]?.[basePath]) {
         links.push({ code: loc, href: `https://qr-generator.online/${loc}${basePath === '/' ? '' : basePath}` });
@@ -943,7 +944,10 @@ function prerender() {
         badge: localized.badge,
         lead: localized.lead,
         canonical: `https://qr-generator.online${outputPath}`,
-        locale: loc
+        locale: loc,
+        // Translated pages stay out of the index unless INDEX_LOCALES is on.
+        noindex: !INDEX_LOCALES,
+        nofollow: false
       };
       const localeHtml = renderRoute(localizedRoute, localizedRich, {
         htmlLang: loc,
